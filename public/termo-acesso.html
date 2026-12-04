@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Termo LGPD · Acesso · Agnus</title>
+<link rel="stylesheet" href="/agnus.css">
+</head>
+<body>
+<div class="topbar">
+  <a style="background:none;border:0;padding:0;display:block" href="/" title="Voltar ao início"><img src="/agnus-logo.png" alt="Agnus"></a>
+  <div>
+    <h1>AGNUS CORRETORA</h1>
+    <span>Termo LGPD · acesso restrito</span>
+  </div>
+  <a class="sp" style="flex:0;margin-left:auto" href="/">Início</a>
+</div>
+<div class="wrap" style="max-width:420px">
+  <div class="card">
+    <h2 style="font-size:18px;margin-bottom:6px">Acesso ao Termo LGPD</h2>
+    <p style="color:#5b6b76;font-size:13px;margin-bottom:16px">Digite a senha para gerar e enviar o termo.</p>
+    <form id="f">
+      <div class="field"><label for="s">Senha</label><input id="s" type="password" autocomplete="current-password" autofocus></div>
+      <button class="btn gold" id="b" type="submit" style="width:100%">Entrar</button>
+      <p id="m" style="color:#b3261e;font-size:13px;margin-top:10px;min-height:18px"></p>
+    </form>
+  </div>
+</div>
+<script>
+document.getElementById("f").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const m = document.getElementById("m"), b = document.getElementById("b");
+  m.textContent = ""; b.disabled = true;
+  try {
+    const r = await fetch("/api/termo/login", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ senha: document.getElementById("s").value }) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.ok) { location.replace("/termo"); return; }
+    m.textContent = j.error || "Não foi possível entrar.";
+  } catch { m.textContent = "Sem conexão com o servidor."; }
+  b.disabled = false;
+});
+</script>
+</body>
+</html>

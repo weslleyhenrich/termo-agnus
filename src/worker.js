@@ -11,6 +11,7 @@
 
 import { rotaAdmin } from "./admin.js";
 import { rotaDps } from "./dps.js";
+import { rotaTermo, termoLiberado } from "./termo.js";
 
 const AUTENTIQUE_URL = "https://api.autentique.com.br/v2/graphql";
 
@@ -25,7 +26,14 @@ export default {
   async fetch(request, env) {
     const url = new URL(request.url);
 
+    // Gerador de Termo LGPD: protegido por senha
+    const termo = await rotaTermo(request, env, url);
+    if (termo) return termo;
+
     if (url.pathname === "/api/enviar") {
+      if (request.method === "POST" && !(await termoLiberado(request, env))) {
+        return json({ ok: false, error: "Sessão expirada. Abra o Termo LGPD e entre com a senha novamente." }, 401);
+      }
       if (request.method === "POST") return enviarAutentique(request, env);
       if (request.method === "GET")
         return json({ ok: true, info: "Endpoint de envio ativo. Use POST para enviar um documento." });

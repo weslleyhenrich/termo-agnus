@@ -28,7 +28,7 @@ function json(obj, status = 200, extraHeaders = {}) {
 
 const enc = new TextEncoder();
 
-async function hmac(segredo, texto) {
+export async function hmac(segredo, texto) {
   const chave = await crypto.subtle.importKey(
     "raw", enc.encode(segredo), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
   );
@@ -36,14 +36,14 @@ async function hmac(segredo, texto) {
   return [...new Uint8Array(assinatura)].map(b => b.toString(16).padStart(2, "0")).join("");
 }
 
-function iguais(a, b) {
+export function iguais(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
   let dif = 0;
   for (let i = 0; i < a.length; i++) dif |= a.charCodeAt(i) ^ b.charCodeAt(i);
   return dif === 0;
 }
 
-function lerCookie(request, nome) {
+export function lerCookie(request, nome) {
   const cab = request.headers.get("Cookie") || "";
   for (const parte of cab.split(";")) {
     const [k, ...v] = parte.trim().split("=");
