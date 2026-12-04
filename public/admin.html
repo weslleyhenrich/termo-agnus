@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
-<title>Termos Enviados — Agnus Corretora</title>
+<title>Documentos Enviados — Agnus Corretora</title>
 <style>
   :root{
     --navy:#123C5A; --teal:#1E6E7E; --gold:#B8862B; --grey:#5A6472;
@@ -47,7 +47,7 @@
   .stat b{display:block;font-size:26px;color:var(--navy)}
   .stat span{font-size:12px;color:var(--grey);text-transform:uppercase;letter-spacing:.5px;font-weight:600}
 
-  .filtros{display:grid;grid-template-columns:1fr 200px auto;gap:12px;align-items:end;margin-bottom:16px}
+  .filtros{display:grid;grid-template-columns:1fr 190px 200px auto;gap:12px;align-items:end;margin-bottom:16px}
   .ghost{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
   .ghost:hover{border-color:var(--teal)}
 
@@ -93,10 +93,10 @@
 <div class="topbar">
   <div>
     <h1>AGNUS CORRETORA</h1>
-    <span>Termos LGPD enviados · acompanhamento de assinaturas</span>
+    <span>Termos LGPD e Declarações de Saúde enviados · acompanhamento de assinaturas</span>
   </div>
   <div class="sp"></div>
-  <a href="/">Gerar termo</a>
+  <a href="/">Início</a>
   <button id="sair" class="hidden" onclick="sair()">Sair</button>
 </div>
 
@@ -104,7 +104,7 @@
 <div id="telaLogin" class="wrap hidden">
   <form class="card login" onsubmit="entrar(event)">
     <h2>Área administrativa</h2>
-    <p>Digite a senha para ver os termos enviados para assinatura.</p>
+    <p>Digite a senha para ver os documentos enviados para assinatura.</p>
     <label for="senha">Senha</label>
     <input id="senha" type="password" autocomplete="current-password" required>
     <button class="btn" id="btnEntrar" type="submit">Entrar</button>
@@ -117,7 +117,7 @@
   <div class="stats">
     <div class="stat on" data-f="" onclick="filtroCard(this)"><b id="sTodos">0</b><span>Enviados</span></div>
     <div class="stat" data-f="aguardando_titular" onclick="filtroCard(this)"><b id="sTitular">0</b><span>Aguardando titular</span></div>
-    <div class="stat" data-f="aguardando_corretora" onclick="filtroCard(this)"><b id="sCorretora">0</b><span>Aguardando Talita</span></div>
+    <div class="stat" data-f="aguardando_corretora" onclick="filtroCard(this)"><b id="sCorretora">0</b><span>Aguardando corretora</span></div>
     <div class="stat" data-f="concluido" onclick="filtroCard(this)"><b id="sConcluido">0</b><span>Concluídos</span></div>
   </div>
 
@@ -128,11 +128,19 @@
         <input id="busca" type="search" placeholder="Nome ou e-mail do titular" oninput="render()">
       </div>
       <div>
+        <label for="fTipo">Documento</label>
+        <select id="fTipo" onchange="render()">
+          <option value="">Todos</option>
+          <option value="lgpd">Termo LGPD</option>
+          <option value="dps">Declaração de Saúde</option>
+        </select>
+      </div>
+      <div>
         <label for="fStatus">Situação</label>
         <select id="fStatus" onchange="sincCards();render()">
           <option value="">Todas</option>
           <option value="aguardando_titular">Aguardando titular</option>
-          <option value="aguardando_corretora">Aguardando Talita</option>
+          <option value="aguardando_corretora">Aguardando corretora</option>
           <option value="concluido">Concluídos</option>
           <option value="recusado">Recusados</option>
         </select>
@@ -142,7 +150,7 @@
 
     <table>
       <thead><tr>
-        <th>Beneficiário</th><th>Enviado em</th><th>Assinatura do titular</th><th>Assinatura da Talita</th><th>Ações</th>
+        <th>Beneficiário</th><th>Enviado em</th><th>Assinatura do titular</th><th>Assinatura da corretora</th><th>Ações</th>
       </tr></thead>
       <tbody id="lista"></tbody>
     </table>
@@ -160,6 +168,7 @@
 <script>
   let docs = [], pagina = 0, temMais = false, carregando = false;
 
+  const TIPO_ROTULO = { lgpd:"Termo LGPD", dps:"Declaração de Saúde" };
   const ROTULO = { assinado:"Assinado", pendente:"Pendente", visualizado:"Visualizou", recusado:"Recusou", sem_signatario:"—" };
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
   const fmt = d => d ? new Date(d.replace(" ", "T")).toLocaleString("pt-BR", { dateStyle:"short", timeStyle:"short" }) : "";
@@ -243,11 +252,12 @@
     document.getElementById("sCorretora").textContent = conta("aguardando_corretora");
     document.getElementById("sConcluido").textContent = conta("concluido");
 
-    const vis = docs.filter(d => (!f || d.geral === f) &&
+    const ft = document.getElementById("fTipo").value;
+    const vis = docs.filter(d => (!f || d.geral === f) && (!ft || d.tipo === ft) &&
       (!q || (d.nome + " " + d.titular.nome + " " + d.titular.email).toLowerCase().includes(q)));
 
     document.getElementById("lista").innerHTML = vis.map((d, i) => {
-      const nome = d.titular.nome || d.nome.replace(/^Termo LGPD\s*-\s*/i, "");
+      const nome = d.titular.nome || d.nome.replace(/^(Termo LGPD|Declaração de Saúde Amil)\s*-\s*/i, "").replace(/\s*#\S+$/, "");
       const podeAssinar = d.titular.status === "pendente" || d.titular.status === "visualizado";
       const linkBtn = podeAssinar
         ? (d.titular.link
@@ -255,10 +265,10 @@
             : `<button class="mini" onclick="gerarLink(this,'${esc(d.id)}')">Gerar link</button>`)
         : "";
       return `<tr>
-        <td data-l="Beneficiário"><div class="nome">${esc(nome)}</div><div class="sub">${esc(d.titular.email)}</div></td>
+        <td data-l="Beneficiário"><div class="nome">${esc(nome)}</div><div class="sub">${esc(d.titular.email)}</div><div class="sub">${esc(TIPO_ROTULO[d.tipo] || "")}</div></td>
         <td data-l="Enviado em">${esc(fmt(d.criadoEm))}</td>
         <td data-l="Assinatura do titular">${tag(d.titular)}</td>
-        <td data-l="Assinatura da Talita">${tag(d.corretora)}</td>
+        <td data-l="Assinatura da corretora">${tag(d.corretora)}${d.corretora ? `<div class="sub">${esc(d.corretoraRotulo)}</div>` : ""}</td>
         <td data-l="Ações"><div class="acoes">${linkBtn}
           <a class="mini" href="/api/admin/baixar?id=${encodeURIComponent(d.id)}">${d.temAssinado ? "PDF assinado" : "PDF"}</a>
         </div></td>
@@ -267,9 +277,9 @@
 
     const vazio = document.getElementById("vazio");
     vazio.classList.toggle("hidden", vis.length > 0 || carregando);
-    vazio.textContent = docs.length ? "Nenhum termo com esse filtro nos já carregados." : "Nenhum termo LGPD encontrado.";
+    vazio.textContent = docs.length ? "Nenhum documento com esse filtro nos já carregados." : "Nenhum documento encontrado.";
     document.getElementById("info").textContent = carregando ? "Consultando o Autentique…" :
-      `${vis.length} de ${docs.length} termos carregados` + (temMais ? " · há documentos mais antigos" : "");
+      `${vis.length} de ${docs.length} documentos carregados` + (temMais ? " · há documentos mais antigos" : "");
     document.getElementById("maisBtn").classList.toggle("hidden", !temMais);
   }
 
