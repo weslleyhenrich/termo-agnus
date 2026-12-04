@@ -219,9 +219,18 @@ async function enviar(request, env) {
     "    id name" +
     "  }" +
     "}";
-  const signers = [{ email, name: d.n, action: "SIGN" }];
+  // Posições das assinaturas (percentual da página, canto superior esquerdo do campo).
+  // Medidas sobre o modelo oficial: pág. 1 rubrica do proponente, pág. 2 intermediário e
+  // proponente, pág. 4 proponente.
+  const pos = (x, y, z) => ({ x: String(x), y: String(y), z, angle: 0, scale: 0.6, element: "SIGNATURE" });
+  const signers = [{
+    email, name: d.n, action: "SIGN",
+    positions: [pos(8.0, 80.5, 1), pos(60.0, 52.5, 2), pos(51.0, 79.0, 4)],
+  }];
   const intermediario = emailIntermediario(env);
-  if (intermediario !== email) signers.push({ email: intermediario, name: "Weslley Henrich", action: "SIGN" });
+  if (intermediario !== email) {
+    signers.push({ email: intermediario, name: "Weslley Henrich", action: "SIGN", positions: [pos(16.5, 52.5, 2)] });
+  }
 
   const form = new FormData();
   form.append("operations", JSON.stringify({ query, variables: { document: { name: nomeDoc }, signers, file: null } }));
