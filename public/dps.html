@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Declaração de Saúde — Agnus Corretora</title>
+<link rel="stylesheet" href="/agnus.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<style>
+  .wrap{max-width:860px}
+  .cab h1{color:#fff;font-size:24px;margin-bottom:6px}
+  .cab .sel{font-size:10.5px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:#CFE0E8;margin-bottom:6px}
+  .cab p{color:#CFE0E8;font-size:14px;line-height:1.5;margin-bottom:20px}
+  .resumo{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:8px}
+  .resumo div{background:var(--light);border:1px solid var(--line);border-radius:9px;padding:9px 12px}
+  .resumo small{display:block;font-size:11px;font-weight:700;color:var(--grey);text-transform:uppercase;letter-spacing:.5px}
+  .resumo b{font-size:14px;color:var(--navy)}
+  .resumo .full{grid-column:1/-1}
+  .perg{padding:14px 0;border-bottom:1px solid #E3E9EE}
+  .perg:last-child{border-bottom:none}
+  .perg p{font-size:13.5px;line-height:1.55;margin-bottom:10px}
+  .perg p b{color:var(--gold);margin-right:6px}
+  .pessoas{display:flex;flex-wrap:wrap;gap:10px 22px}
+  .pessoa{display:flex;align-items:center;gap:8px}
+  .pessoa span{font-size:12px;font-weight:600;color:var(--grey)}
+  .sn{border:1.5px solid var(--line);background:#fff;border-radius:8px;padding:6px 14px;font-size:12.5px;
+    font-weight:700;cursor:pointer;font-family:inherit;color:var(--dark)}
+  .sn:hover{border-color:var(--teal)}
+  .sn.on{background:var(--navy);border-color:var(--navy);color:#fff}
+  .esc{margin-top:10px;background:var(--info-bg);border:1px solid #b9d4e8;border-radius:10px;padding:12px}
+  .esc .t{font-size:12px;font-weight:700;color:var(--info);margin-bottom:8px}
+  .esc .lin{display:grid;grid-template-columns:110px 150px 1fr;gap:8px;align-items:end;margin-bottom:6px}
+  .esc .lin:last-child{margin-bottom:0}
+  .esc .nm{font-size:12px;font-weight:600;color:var(--grey);padding-bottom:10px}
+  .esc input{width:100%;padding:9px 10px;border:1.5px solid var(--line);border-radius:8px;font-size:13px;font-family:inherit}
+  .esc label{display:block;font-size:10.5px;font-weight:700;color:var(--grey);text-transform:uppercase;margin-bottom:3px}
+  .pt{display:grid;grid-template-columns:120px 1fr 1fr;gap:12px;align-items:end;margin-bottom:10px}
+  .pt .nm{font-size:13px;font-weight:600;padding-bottom:12px}
+  .pt input{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:9px;font-size:14px;font-family:inherit}
+  .op{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;border:1.5px solid var(--line);
+    background:#fff;border-radius:10px;padding:12px;margin-bottom:8px;font-size:13.5px;cursor:pointer;font-family:inherit}
+  .op.on{border-color:var(--navy);background:var(--light)}
+  .op i{flex:none;width:18px;height:18px;border:1.5px solid var(--grey);border-radius:4px;font-style:normal;
+    font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;margin-top:1px}
+  .op.on i{background:var(--navy);border-color:var(--navy);color:#fff}
+  .msg{text-align:center;padding:10px 0}
+  .msg .ic{font-size:40px;margin-bottom:10px}
+  .msg b{display:block;font-size:17px;color:var(--navy);margin-bottom:8px}
+  .msg span{font-size:14px;color:var(--grey);line-height:1.6}
+  @media (max-width:700px){
+    .resumo{grid-template-columns:1fr}
+    .esc .lin{grid-template-columns:1fr}.esc .nm{padding-bottom:0}
+    .pt{grid-template-columns:1fr 1fr}.pt .nm{grid-column:1/-1;padding-bottom:0}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <img src="/agnus-logo.png" alt="Agnus">
+  <div>
+    <h1>AGNUS CORRETORA</h1>
+    <span>Declaração de Saúde · Amil</span>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="cab">
+    <div class="sel">Amil · ANS nº 326305</div>
+    <h1>Declaração de Saúde</h1>
+    <p>Responda as perguntas de saúde do titular e dos dependentes. Ao enviar, você recebe no e-mail o convite para assinar a declaração digitalmente.</p>
+  </div>
+
+  <div class="card" id="carregando"><div class="msg"><span>Abrindo a declaração…</span></div></div>
+
+  <div class="card hidden" id="aviso"><div class="msg"><div class="ic">⚠️</div><b>Link indisponível</b><span id="avisoTxt"></span></div></div>
+
+  <div class="card hidden" id="feito"><div class="msg"><div class="ic">✅</div><b>Declaração enviada!</b>
+    <span>Enviamos o convite de assinatura para <b id="feitoEmail" style="display:inline;font-size:inherit"></b>. Abra o e-mail e assine para concluir. Já pode fechar esta página.</span></div></div>
+
+  <div class="card hidden" id="form">
+    <h2>Seus dados</h2>
+    <div class="resumo" id="resumo"></div>
+    <p class="note" style="margin-top:6px">Algum dado errado? Fale com a corretora antes de responder.</p>
+
+    <h3>Quadro I — Declaração de Saúde</h3>
+    <p class="hint" style="margin-bottom:4px">Informe se é portador ou já sofreu de cada condição. Ao responder “Sim”, preencha o esclarecimento que aparece abaixo da pergunta.</p>
+    <div id="perguntas"></div>
+
+    <h3>Quadro III — Informações adicionais</h3>
+    <div id="pesos"></div>
+
+    <h3>Quadro IV — Entrevista qualificada</h3>
+    <div id="entrevista"></div>
+
+    <h3>E-mail para assinatura</h3>
+    <div class="field" style="margin-bottom:6px">
+      <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="254" placeholder="seu@email.com">
+    </div>
+    <p class="note" style="margin-top:0">É para este e-mail que enviaremos o convite para assinar a declaração.</p>
+
+    <button class="btn blue" id="btnEnviar" onclick="enviar()" style="margin-top:20px">Enviar para assinatura</button>
+    <div class="status" id="status" style="display:none"></div>
+    <p class="note">Suas respostas não ficam salvas no site: vão só na declaração enviada para assinatura.</p>
+  </div>
+</div>
+
+<script src="/dps-pdf.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+  const token = (location.pathname.match(/^\/dps\/([A-Za-z0-9_-]+)\/?$/) || [])[1] || "";
+
+  let info = null;
+  let pessoas = [];      // [{ nome, respostas[9], peso, altura }]
+  let escl = [];         // [{ row, p, data, texto }]  p = índice em pessoas (0 = titular)
+  let entrevista = "1";
+
+  function mostra(id){ ["carregando","aviso","feito","form"].forEach(x => $(x).classList.toggle("hidden", x !== id)); }
+  function aviso(txt){ $("avisoTxt").textContent = txt; mostra("aviso"); }
+  function status(tipo, msg){ const s=$("status"); s.className="status "+tipo; s.textContent=msg; s.style.display="block"; }
+
+  async function abrir(){
+    if (!token) return aviso("Este link não é válido. Confira se ele foi copiado por inteiro.");
+    try {
+      const r = await fetch("/api/dps/info?token=" + encodeURIComponent(token));
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) return aviso(d.error || "Este link não é válido. Confira se ele foi copiado por inteiro.");
+      info = d;
+    } catch { return aviso("Não foi possível abrir a declaração agora. Tente de novo em alguns minutos."); }
+
+    pessoas = [d0(info.nome), ...info.dependentes.map(d0)];
+    $("resumo").innerHTML =
+      `<div><small>Titular</small><b>${esc(info.nome)}</b></div><div><small>CPF</small><b>${esc(info.cpfMascarado)}</b></div>` +
+      (info.empresa ? `<div class="full"><small>Empresa</small><b>${esc(info.empresa)}</b></div>` : "") +
+      info.dependentes.map((n,i) => `<div class="full"><small>Dependente ${i+1}</small><b>${esc(n)}</b></div>`).join("");
+    render();
+    mostra("form");
+  }
+  function d0(nome){ return { nome, respostas: Array(9).fill(""), peso: "", altura: "" }; }
+  const rotulo = i => i === 0 ? "Titular" : "Dependente " + i;
+
+  function responder(p, row, v){
+    pessoas[p].respostas[row] = v;
+    escl = escl.filter(e => !(e.row === row && e.p === p));
+    if (v === "S") escl.push({ row, p, data: "", texto: "" });
+    render();
+  }
+  function setEsc(row, p, campo, valor){
+    const e = escl.find(x => x.row === row && x.p === p);
+    if (e) e[campo] = valor;
+  }
+
+  function render(){
+    // preserva o que foi digitado nos campos de texto durante o re-render
+    $("perguntas").innerHTML = DpsPdf.PERGUNTAS.map((texto, row) => {
+      const botoes = pessoas.map((pe, p) => `
+        <div class="pessoa"><span>${rotulo(p)}</span>
+          ${["S","N"].map(v => `<button type="button" class="sn ${pe.respostas[row] === v ? "on" : ""}" onclick="responder(${p},${row},'${v}')">${v === "S" ? "Sim" : "Não"}</button>`).join("")}
+        </div>`).join("");
+      const linhas = escl.filter(e => e.row === row).map(e => `
+        <div class="lin">
+          <div class="nm">${rotulo(e.p)}</div>
+          <div><label>Data do evento</label><input type="date" value="${esc(e.data)}" onchange="setEsc(${row},${e.p},'data',this.value)"></div>
+          <div><label>Esclarecimentos *</label><input type="text" maxlength="90" value="${esc(e.texto)}" oninput="setEsc(${row},${e.p},'texto',this.value)"></div>
+        </div>`).join("");
+      return `<div class="perg"><p><b>${row+1}.</b>${esc(texto)}</p><div class="pessoas">${botoes}</div>
+        ${linhas ? `<div class="esc"><div class="t">Quadro II — Esclarecimentos complementares (pergunta ${row+1})</div>${linhas}</div>` : ""}</div>`;
+    }).join("");
+
+    $("pesos").innerHTML = pessoas.map((pe, p) => `
+      <div class="pt"><div class="nm">${rotulo(p)}</div>
+        <div><label class="lbl">Peso (kg)${p === 0 ? " *" : ""}</label><input value="${esc(pe.peso)}" maxlength="6" inputmode="decimal" placeholder="77" oninput="pessoas[${p}].peso=this.value"></div>
+        <div><label class="lbl">Altura (m)${p === 0 ? " *" : ""}</label><input value="${esc(pe.altura)}" maxlength="5" inputmode="decimal" placeholder="1,67" oninput="pessoas[${p}].altura=this.value"></div>
+      </div>`).join("");
+
+    $("entrevista").innerHTML = [
+      ["1","Optei por não fazer a entrevista médica qualificada."],
+      ["2","Fui orientado por médico credenciado da Amil."],
+      ["3","Fui orientado por médico particular de minha confiança."],
+    ].map(([v,t]) => `<button type="button" class="op ${entrevista === v ? "on" : ""}" onclick="entrevista='${v}';render()"><i>${entrevista === v ? "X" : ""}</i>${t}</button>`).join("");
+  }
+
+  async function enviar(){
+    const email = $("email").value.trim().toLowerCase();
+    const dados = {
+      cpfTitular: info.cpf, nomeTitular: info.nome, dependentes: info.dependentes,
+      pessoas: pessoas.map(p => ({ respostas: p.respostas, peso: p.peso.trim(), altura: p.altura.trim() })),
+      esclarecimentos: escl.slice().sort((a,b) => a.row - b.row || a.p - b.p)
+        .map(e => ({ row: e.row, pessoaIdx: e.p - 1, data: e.data, texto: e.texto.trim() })),
+      entrevista,
+    };
+    const erros = DpsPdf.pendencias(dados);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) erros.push("E-mail válido para receber a assinatura");
+    if (erros.length) return status("erro", "Faltam respostas: " + erros.join(" · "));
+
+    $("btnEnviar").disabled = true;
+    status("load", "Gerando a declaração e enviando para assinatura…");
+    try {
+      if (!window.PDFLib) throw new Error("Não foi possível carregar o gerador de PDF. Confira a internet e recarregue a página.");
+      const modelo = await fetch("/dps-amil-modelo.pdf").then(r => { if (!r.ok) throw new Error("Não foi possível carregar o modelo do PDF."); return r.arrayBuffer(); });
+      const pdf = await DpsPdf.gerarDeclaracaoPdf(dados, modelo);
+      const r = await fetch("/api/dps/enviar", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token, email, pdfBase64: DpsPdf.bytesParaBase64(pdf) }) });
+      const d = await r.json().catch(() => ({}));
+      if (!r.ok || !d.ok) { status("erro", d.error || `Falha no envio (HTTP ${r.status}). Tente de novo em alguns minutos.`); return; }
+      $("feitoEmail").textContent = email;
+      mostra("feito");
+      window.scrollTo({ top: 0 });
+    } catch (e) {
+      status("erro", e && e.message ? e.message : "Não foi possível enviar. Tente de novo.");
+    } finally { $("btnEnviar").disabled = false; }
+  }
+
+  abrir();
+</script>
+</body>
+</html>

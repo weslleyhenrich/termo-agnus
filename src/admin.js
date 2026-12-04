@@ -1,5 +1,5 @@
-// Área administrativa: lista os termos LGPD enviados ao Autentique, mostra quem já
-// assinou, gera link de assinatura e baixa o PDF.
+// Área administrativa: lista os termos LGPD e as Declarações de Saúde enviados ao Autentique,
+// mostra quem já assinou, gera link de assinatura e baixa o PDF.
 //
 // Acesso protegido por senha (segredo ADMIN_SENHA no Cloudflare). Depois do login,
 // o navegador recebe um cookie HttpOnly assinado (HMAC) válido por 12 horas.
@@ -8,7 +8,8 @@
 const AUTENTIQUE_URL = "https://api.autentique.com.br/v2/graphql";
 const COOKIE = "agnus_adm";
 const SESSAO_SEGUNDOS = 12 * 60 * 60;
-const SIGNATARIO_CORRETORA = "talita@aglb.com.br";
+const SIGNATARIO_CORRETORA = "talita@aglb.com.br"; // assina o termo LGPD
+const SIGNATARIO_DPS_PADRAO = "adm@aglb.com.br"; // assina a Declaração de Saúde como intermediário
 const POR_PAGINA = 60;
 const PDF_MAX_BYTES = 10 * 1024 * 1024;
 
@@ -124,11 +125,20 @@ function situacao(a) {
   };
 }
 
-/** Separa o titular (quem recebeu o termo) da assinatura da corretora. */
-function resumir(doc) {
+/** "dps" para Declaração de Saúde, "lgpd" para o termo. */
+function tipoDoc(nome) {
+  return /declara[cç][aã]o de sa[uú]de/i.test(nome || "") ? "dps" : "lgpd";
+}
+
+/** Separa o titular (quem recebeu o documento) da assinatura da corretora. */
+function resumir(doc, env) {
+  const tipo = tipoDoc(doc.name);
+  const emailCorretora = tipo === "dps"
+    ? ((env && env.AUTENTIQUE_SIGNATARIO_DPS) || SIGNATARIO_DPS_PADRAO).trim().toLowerCase()
+    : SIGNATARIO_CORRETORA;
   const assinaturas = doc.signatures || [];
   const emailDe = a => (a.email || (a.user && a.user.email) || "").toLowerCase();
-  const corretora = assinaturas.find(a => emailDe(a) === SIGNATARIO_CORRETORA);
+  const corretora = assinaturas.find(a => emailDe(a) === emailCorretora);
   // A conta dona do documento também aparece na lista, sem ação de assinatura.
   const candidatos = assinaturas.filter(a => a !== corretora);
   const titular =
@@ -141,6 +151,8 @@ function resumir(doc) {
   const concluido = t.status === "assinado" && (!c || c.status === "assinado");
   return {
     id: doc.id,
+    tipo,
+    corretoraRotulo: tipo === "dps" ? "Intermediário" : "Talita",
     nome: doc.name,
     criadoEm: doc.created_at,
     titular: t,
@@ -176,8 +188,8 @@ async function listar(request, env) {
     }`);
     const bloco = dados.documents || { total: 0, data: [] };
     const docs = (bloco.data || [])
-      .filter(d => todos || /lgpd/i.test(d.name || ""))
-      .map(resumir);
+      .filter(d => todos || /lgpd|declara[cç][aã]o de sa[uú]de/i.test(d.name || ""))
+      .map(d => resumir(d, env));
     return json({
       ok: true,
       pagina,

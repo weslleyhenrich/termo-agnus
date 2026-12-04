@@ -10,6 +10,7 @@
 // configurada no painel do Cloudflare Pages.
 
 import { rotaAdmin } from "./admin.js";
+import { rotaDps } from "./dps.js";
 
 const AUTENTIQUE_URL = "https://api.autentique.com.br/v2/graphql";
 
@@ -29,6 +30,14 @@ export default {
       if (request.method === "GET")
         return json({ ok: true, info: "Endpoint de envio ativo. Use POST para enviar um documento." });
       return new Response("Método não permitido", { status: 405 });
+    }
+
+    // Declaração de Saúde (DPS) Amil: gerar link, abrir o link e enviar para assinatura
+    const dps = await rotaDps(request, env, url);
+    if (dps) return dps;
+    // Página pública do segurado: /dps/<token> usa a página /dps
+    if (/^\/dps\/[A-Za-z0-9_-]+\/?$/.test(url.pathname)) {
+      return env.ASSETS.fetch(new Request(new URL("/dps", url), request));
     }
 
     // Área administrativa (/api/admin/*), protegida por senha

@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Declaração de Saúde Amil — Agnus Corretora</title>
+<link rel="stylesheet" href="/agnus.css">
+<style>
+  .wrap{display:grid;grid-template-columns:1fr 360px;gap:24px;align-items:start}
+  .lado{background:rgba(255,255,255,.06);border-radius:16px;padding:24px;color:#CFE0E8;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.08)}
+  .lado .t{font-size:12px;letter-spacing:1.5px;text-transform:uppercase;text-align:center;font-weight:600;margin-bottom:16px}
+  .lado ol{list-style:none;counter-reset:p}
+  .lado li{counter-increment:p;display:flex;gap:12px;font-size:13px;line-height:1.55;margin-bottom:12px}
+  .lado li::before{content:counter(p);flex:none;width:24px;height:24px;border-radius:50%;background:var(--gold);
+    color:#fff;font-weight:700;font-size:12px;display:flex;align-items:center;justify-content:center}
+  .lado .fim{font-size:11.5px;opacity:.8;margin-top:16px;line-height:1.5}
+  .dep{display:flex;gap:8px;align-items:flex-end}
+  .dep .field{flex:1;margin-bottom:10px}
+  .rm{border:1.5px solid var(--line);background:#fff;border-radius:9px;width:42px;height:42px;cursor:pointer;
+    color:var(--bad);font-size:18px;margin-bottom:10px}
+  .add{background:#fff;border:1.5px solid var(--line);border-radius:9px;padding:8px 12px;font-size:13px;
+    font-weight:600;color:var(--navy);cursor:pointer;font-family:inherit}
+  .add:hover{border-color:var(--teal)}
+  .cab{display:flex;justify-content:space-between;align-items:center;margin:20px 0 10px}
+  .cab h3{margin:0}
+  .linkbox{display:flex;gap:8px;margin-top:10px}
+  .linkbox input{flex:1;padding:11px 13px;border:1.5px solid var(--line);border-radius:9px;font-size:13px;font-family:inherit}
+  .linkbox a,.linkbox button{white-space:nowrap;padding:11px 14px;border-radius:9px;font-size:13px;font-weight:700;
+    cursor:pointer;text-decoration:none;font-family:inherit;border:1.5px solid var(--line);background:#fff;color:var(--navy)}
+  .linkbox a.zap{background:#1F7A4D;border-color:#1F7A4D;color:#fff}
+  @media (max-width:960px){ .wrap{grid-template-columns:1fr} }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <img src="/agnus-logo.png" alt="Agnus">
+  <div>
+    <h1>AGNUS CORRETORA</h1>
+    <span>Declaração de Saúde Amil · link para o segurado preencher e assinar</span>
+  </div>
+  <div class="sp"></div>
+  <a href="/">Início</a>
+  <a href="/admin">Documentos enviados</a>
+</div>
+
+<div class="wrap">
+  <div>
+    <div class="card" id="cartaoForm">
+      <h2>Dados do segurado</h2>
+      <p class="hint">Cadastre quem vai responder. O link vale por 7 dias. O segurado preenche as perguntas de saúde e recebe o convite de assinatura por e-mail.</p>
+
+      <div class="field">
+        <label for="empresa">Empresa (opcional)</label>
+        <input id="empresa" type="text" maxlength="120" placeholder="Ex.: Padaria Bom Pão Ltda">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="cpf">CPF do titular</label>
+          <input id="cpf" type="text" inputmode="numeric" maxlength="14" placeholder="000.000.000-00" oninput="maskCPF(this)">
+        </div>
+        <div class="field">
+          <label for="nome">Nome completo do titular</label>
+          <input id="nome" type="text" maxlength="70" placeholder="Ex.: Maria Aparecida da Silva">
+        </div>
+      </div>
+
+      <div class="cab">
+        <h3>Dependentes (até 3)</h3>
+        <button type="button" class="add" id="btnAdd" onclick="addDep()">+ Adicionar</button>
+      </div>
+      <div id="deps"></div>
+
+      <button class="btn blue" id="btnGerar" onclick="gerar()" style="margin-top:8px">
+        Gerar link para o segurado
+      </button>
+      <label class="check"><input type="checkbox" id="sandbox"> Modo teste — não gasta créditos do Autentique</label>
+      <div class="status" id="status" style="display:none"></div>
+    </div>
+
+    <div class="card hidden" id="cartaoLink">
+      <h2>Link gerado</h2>
+      <p class="hint">Envie ao segurado. Quem tem o link consegue responder, então mande só para ele.</p>
+      <div class="linkbox">
+        <input id="linkTxt" readonly onfocus="this.select()">
+        <button type="button" onclick="copiar()">Copiar</button>
+        <a class="zap" id="btnZap" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+      </div>
+      <div class="status ok" id="validade" style="margin-top:14px"></div>
+      <button class="btn ghost" style="margin-top:14px" onclick="novo()">Gerar outro link</button>
+    </div>
+  </div>
+
+  <aside class="lado">
+    <div class="t">Como funciona</div>
+    <ol>
+      <li>Você preenche o titular, o CPF e os dependentes e gera o link.</li>
+      <li>Envia o link ao segurado pelo WhatsApp. Ele responde as perguntas de saúde (Quadros I a IV) e informa o e-mail.</li>
+      <li>O formulário oficial da Amil é preenchido e enviado ao Autentique. Assinam o segurado e o intermediário.</li>
+      <li>Acompanhe quem já assinou em <a href="/admin" style="color:#fff">Documentos enviados</a> (com senha).</li>
+    </ol>
+    <div class="fim">As respostas de saúde não ficam guardadas no site: vão só na declaração enviada para assinatura.</div>
+  </aside>
+</div>
+
+<script>
+  const deps = [];
+  const $ = id => document.getElementById(id);
+
+  function maskCPF(el){
+    let v = el.value.replace(/\D/g,"").slice(0,11);
+    v = v.replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d)/,"$1.$2").replace(/(\d{3})(\d{1,2})$/,"$1-$2");
+    el.value = v;
+  }
+  function status(tipo, msg){ const s=$("status"); s.className="status "+tipo; s.textContent=msg; s.style.display="block"; }
+
+  function renderDeps(){
+    $("deps").innerHTML = deps.map((d,i)=>`
+      <div class="dep">
+        <div class="field"><label>Nome do dependente ${i+1}</label>
+          <input type="text" maxlength="70" value="${d.replace(/"/g,"&quot;")}" oninput="deps[${i}]=this.value"></div>
+        <button type="button" class="rm" title="Remover" onclick="rmDep(${i})">×</button>
+      </div>`).join("");
+    $("btnAdd").classList.toggle("hidden", deps.length >= 3);
+  }
+  function addDep(){ if (deps.length < 3) { deps.push(""); renderDeps(); } }
+  function rmDep(i){ deps.splice(i,1); renderDeps(); }
+
+  async function gerar(){
+    const nome = $("nome").value.trim(), cpf = $("cpf").value.trim();
+    if (nome.length < 2) return status("erro","Preencha o nome completo do titular.");
+    if (!/^\d{3}\.?\d{3}\.?\d{3}-?\d{2}$/.test(cpf)) return status("erro","Preencha um CPF válido do titular.");
+    if (deps.some(d => d.trim().length < 2)) return status("erro","Preencha o nome de todos os dependentes ou remova os vazios.");
+    $("btnGerar").disabled = true;
+    status("load","Gerando o link…");
+    try {
+      const r = await fetch("/api/dps/link", { method:"POST", headers:{ "Content-Type":"application/json" },
+        body: JSON.stringify({ empresa: $("empresa").value.trim(), nome, cpf, dependentes: deps.map(d=>d.trim()), teste: $("sandbox").checked }) });
+      const d = await r.json().catch(()=>({}));
+      if (!r.ok || !d.ok) return status("erro", d.error || "Não foi possível gerar o link.");
+      $("status").style.display = "none";
+      $("cartaoForm").classList.add("hidden");
+      $("cartaoLink").classList.remove("hidden");
+      $("linkTxt").value = d.link;
+      const primeiro = nome.split(/\s+/)[0];
+      const nomeBonito = primeiro.charAt(0).toUpperCase() + primeiro.slice(1).toLowerCase();
+      const texto = `Olá, ${nomeBonito}! Segue o link para preencher a Declaração de Saúde da Amil. Ao final, você recebe por e-mail o convite para assinar digitalmente. O link vale por 7 dias: ${d.link}`;
+      $("btnZap").href = "https://wa.me/?text=" + encodeURIComponent(texto);
+      $("validade").textContent = "Válido até " + new Date(d.expiraEm).toLocaleDateString("pt-BR") + (d.teste ? " · modo teste (não gasta créditos)" : "");
+    } catch { status("erro","Falha de conexão com o servidor."); }
+    finally { $("btnGerar").disabled = false; }
+  }
+  async function copiar(){
+    try { await navigator.clipboard.writeText($("linkTxt").value); $("validade").textContent = "Link copiado."; }
+    catch { $("linkTxt").select(); }
+  }
+  function novo(){
+    ["empresa","cpf","nome"].forEach(id => $(id).value = ""); deps.length = 0; renderDeps();
+    $("cartaoLink").classList.add("hidden"); $("cartaoForm").classList.remove("hidden");
+  }
+  renderDeps();
+</script>
+</body>
+</html>
